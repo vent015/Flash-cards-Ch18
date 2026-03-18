@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語・第18章 暗記カード</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #121212; /* dark background */
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 12px;
+            color: #f0f0f0;
+        }
+
+        .app-container {
+            max-width: 700px;
+            width: 100%;
+            background-color: #1e1e1e;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px #333;
+            padding: 28px 22px;
+            transition: all 0.2s;
+        }
+
+        .title-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            background: linear-gradient(145deg, #fff9e6, #b0b0b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+        }
+
+        .toggle-wrapper {
+            display: flex;
+            background: #2a2a2a;
+            padding: 4px;
+            border-radius: 60px;
+            border: 1px solid #3f3f3f;
+        }
+
+        .direction-btn {
+            padding: 10px 22px;
+            border: none;
+            background: transparent;
+            color: #aaa;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .direction-btn.active {
+            background: #3b3b3b;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        /* card area */
+        .card-screen {
+            background-color: #262626;
+            border-radius: 28px;
+            padding: 32px 24px;
+            margin: 16px 0 28px 0;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), 0 10px 20px -10px black;
+            border: 1px solid #3d3d3d;
+        }
+
+        .word-front, .word-back {
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .word-front {
+            font-size: 3.2rem;
+            font-weight: 450;
+            text-align: center;
+            color: #f5e7c8;
+            word-break: break-word;
+        }
+
+        .word-back {
+            font-size: 1.5rem;
+            color: #d4d4d4;
+            display: none;
+        }
+
+        .back-content {
+            border-top: 1px dashed #4a4a4a;
+            padding-top: 20px;
+            margin-top: 8px;
+        }
+
+        .meaning {
+            font-size: 1.9rem;
+            font-weight: 500;
+            color: #ffe5a3;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .sample-sentence {
+            background: #1f1f1f;
+            padding: 18px 16px;
+            border-radius: 18px;
+            border-left: 6px solid #6b8c6b;
+            font-size: 1.3rem;
+            margin: 8px 0;
+        }
+
+        .sample-sentence p:first-child {
+            font-weight: 400;
+            color: #cfcfcf;
+            margin-bottom: 6px;
+        }
+
+        .sample-sentence p:last-child {
+            color: #a8a8a8;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+
+        /* rating buttons */
+        .rating-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin: 30px 0 12px;
+        }
+
+        .rating-btn {
+            background: #2f2f2f;
+            border: 1px solid #525252;
+            color: #ddd;
+            padding: 14px 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1 0 auto;
+            max-width: 160px;
+            box-shadow: 0 4px 5px rgba(0,0,0,0.5);
+        }
+
+        .rating-btn.hard {
+            background: #5a3e3e;
+            border-color: #a14b4b;
+        }
+        .rating-btn.hard:hover { background: #734b4b; }
+
+        .rating-btn.unsure {
+            background: #5a4f3a;
+            border-color: #b8943c;
+        }
+        .rating-btn.unsure:hover { background: #74623f; }
+
+        .rating-btn.easy {
+            background: #2b4d3a;
+            border-color: #2d8c5c;
+        }
+        .rating-btn.easy:hover { background: #3b6b4f; }
+
+        .rating-btn:active { transform: scale(0.96); }
+
+        .view-answer-btn {
+            background: #2b3f5c;
+            border: none;
+            color: white;
+            padding: 16px 30px;
+            font-size: 1.4rem;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin: 10px 0 5px;
+            transition: 0.2s;
+            border: 1px solid #486a8b;
+            width: fit-content;
+            min-width: 200px;
+            align-self: center;
+            box-shadow: 0 6px 0 #0d1b2a;
+        }
+
+        .view-answer-btn:hover { background: #36577c; }
+        .view-answer-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0d1b2a; }
+
+        .flex-center {
+            display: flex;
+            justify-content: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footer-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 18px;
+            color: #777;
+            font-size: 1rem;
+        }
+
+        .deck-info {
+            color: #5f9ea0;
+            font-weight: 400;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="title-bar">
+        <h1>📘 第18章 · 単語</h1>
+        <div class="toggle-wrapper">
+            <button class="direction-btn active" id="jpToEnBtn">日 → 英</button>
+            <button class="direction-btn" id="enToJpBtn">英 → 日</button>
+        </div>
+    </div>
+
+    <!-- main card -->
+    <div class="card-screen" id="cardDisplay">
+        <div id="frontArea" class="word-front"></div>
+        <div id="backArea" class="word-back">
+            <div class="back-content">
+                <div class="meaning" id="meaningSpan"></div>
+                <div class="sample-sentence" id="sentenceSpan"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- controls -->
+    <div class="flex-center">
+        <button class="view-answer-btn" id="viewAnswerBtn">📖 答えを見る</button>
+    </div>
+
+    <div class="rating-panel" id="ratingPanel">
+        <button class="rating-btn hard" data-rating="hard">🔴 むずかしい</button>
+        <button class="rating-btn unsure" data-rating="unsure">🟡 ちょっと不安</button>
+        <button class="rating-btn easy" data-rating="easy">🟢 簡単</button>
+    </div>
+
+    <div class="footer-stats">
+        <span class="deck-info" id="remainingCount">単語残り: 12</span>
+        <span id="directionHint">日本語→英語</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- Vocabulary data : Minna no Nihongo ch.18 ----------
+        const vocab = [
+            { japanese: "できます", english: "can do; be able to", sentenceJp: "日本語ができますか。", sentenceEn: "Can you do Japanese?" },
+            { japanese: "あらいます", english: "wash", sentenceJp: "手をあらいます。", sentenceEn: "I wash my hands." },
+            { japanese: "ひきます", english: "play (instrument); pull", sentenceJp: "ギターをひきます。", sentenceEn: "I play the guitar." },
+            { japanese: "うたいます", english: "sing", sentenceJp: "カラオケでうたいます。", sentenceEn: "I sing at karaoke." },
+            { japanese: "あつめます", english: "collect", sentenceJp: "切手をあつめます。", sentenceEn: "I collect stamps." },
+            { japanese: "すてます", english: "throw away", sentenceJp: "ゴミをすてます。", sentenceEn: "I throw away trash." },
+            { japanese: "かえます", english: "exchange; change", sentenceJp: "電車でお金をかえます。", sentenceEn: "I change money at the train." },
+            { japanese: "うんてんします", english: "drive", sentenceJp: "車をうんてんします。", sentenceEn: "I drive a car." },
+            { japanese: "しょうたいします", english: "invite", sentenceJp: "友だちをパーティーにしょうたいします。", sentenceEn: "I invite friends to the party." },
+            { japanese: "はいしゃ", english: "dentist", sentenceJp: "はいしゃに行きます。", sentenceEn: "I go to the dentist." },
+            { japanese: "やくそく", english: "promise", sentenceJp: "友だちとやくそくがあります。", sentenceEn: "I have a promise with a friend." },
+            { japanese: "こまります", english: "be in trouble", sentenceJp: "お金がなくてこまります。", sentenceEn: "I'm in trouble because I have no money." }
+        ];
+
+        // Build item pool with repetitions (spacing based on ratings)
+        let cardDeck = [];                // will hold {item, dueIndex} – dueIndex = virtual counter to decide when to show again
+
+        function initDeck() {
+            cardDeck = [];
+            vocab.forEach((item, idx) => {
+                // start with default 1 (meaning they are due immediately)
+                cardDeck.push({ item: item, dueIn: 1, baseInterval: 1 }); // dueIn counts down each draw
+            });
+        }
+        initDeck();
+
+        // direction: true = jp→en, false = en→jp
+        let jpToEn = true;
+
+        // current shown card index in cardDeck (not vocab)
+        let currentIndex = 0;
+
+        // UI elements
+        const frontDiv = document.getElementById('frontArea');
+        const backDiv = document.getElementById('backArea');
+        const meaningSpan = document.getElementById('meaningSpan');
+        const sentenceSpan = document.getElementById('sentenceSpan');
+        const viewAnswerBtn = document.getElementById('viewAnswerBtn');
+        const ratingPanel = document.getElementById('ratingPanel');
+        const jpToEnBtn = document.getElementById('jpToEnBtn');
+        const enToJpBtn = document.getElementById('enToJpBtn');
+        const remainingSpan = document.getElementById('remainingCount');
+        const directionHint = document.getElementById('directionHint');
+
+        // hide rating panel initially, show after answer
+        ratingPanel.style.display = 'none';
+
+        // helper: get random index among cards that have dueIn <= 0
+        function selectNextCardIndex() {
+            // decrement due counters (age one step) – but we want to pull from due ones
+            // first, reduce all dueIn by 1? no – easier: maintain due counter as "how many draws to skip"
+            // we'll filter cards where dueIn <= 0, pick random, then reset others? Actually we want dynamic queue.
+            // we treat dueIn as counter: each time we draw a card, we decrease all dueIn by 1 (time passes)
+            // but only for cards not currently shown? Better: each new round (after rating) we decrease all dueIn by 1,
+            // then pick from those with dueIn <= 0. But we need to ensure the one we just answered gets a new dueIn based on rating.
+            // Simpler approach (spaced-rep queue):
+            // We have a list. Each card has "dueIn" (number of draws to wait). Initially all 0.
+            // Step 1: filter list to those with dueIn === 0. If none, reset (or increment all). For simplicity, we pick randomly from due==0.
+            // Step 2: after answer, assign new dueIn based on rating: hard=3, unsure=7, easy=25.
+            // And then for all other cards, dueIn-- (but not below 0). Finally pick again from due==0.
+            // But dueIn-- for all every time a card is shown makes time move.
+
+            // First, reduce all dueIn by 1 (time moves forward one card draw)
+            for (let i = 0; i < cardDeck.length; i++) {
+                if (cardDeck[i].dueIn > 0) {
+                    cardDeck[i].dueIn -= 1;
+                }
+            }
+
+            // collect indices with dueIn <= 0
+            let available = [];
+            for (let i = 0; i < cardDeck.length; i++) {
+                if (cardDeck[i].dueIn <= 0) available.push(i);
+            }
+
+            if (available.length === 0) {
+                // everyone is waiting – force reset due? just set all to 0 (unlikely, but safe)
+                for (let i = 0; i < cardDeck.length; i++) cardDeck[i].dueIn = 0;
+                available = cardDeck.map((_, idx) => idx);
+            }
+
+            const randomIdx = available[Math.floor(Math.random() * available.length)];
+            return randomIdx;
+        }
+
+        // render the current card (using currentIndex)
+        function renderCard() {
+            const card = cardDeck[currentIndex].item;
+            const direction = jpToEn;
+
+            if (!direction) { // english to japanese
+                frontDiv.textContent = card.english;
+            } else {
+                frontDiv.textContent = card.japanese;
+            }
+
+            // always set answer panel accordingly, but hidden initially
+            if (direction) { // jp→en
+                meaningSpan.textContent = card.english;
+            } else {
+                meaningSpan.textContent = card.japanese;
+            }
+
+            // Sample sentence: always show both languages? we show japanese then english.
+            sentenceSpan.innerHTML = `<p>例文: ${card.sentenceJp}</p><p>📘 ${card.sentenceEn}</p>`;
+
+            // hide back & rating, show answer button
+            backDiv.style.display = 'none';
+            viewAnswerBtn.style.display = 'block';
+            ratingPanel.style.display = 'none';
+
+            updateRemaining();
+        }
+
+        // show answer (back)
+        function showAnswer() {
+            backDiv.style.display = 'block';
+            viewAnswerBtn.style.display = 'none';
+            ratingPanel.style.display = 'flex';
+        }
+
+        // handle rating
+        function rateCard(rating) {
+            let interval = 0;
+            if (rating === 'hard') interval = 3;        // every 3 words
+            else if (rating === 'unsure') interval = 7; // every 7 words
+            else if (rating === 'easy') interval = 25;  // every 25 words
+
+            // set dueIn for current card (the card will be shown again after `interval` draws)
+            // but note: after this, we select a new card. other cards' due counters will be decreased on next pick.
+            // However we just decreased all dueIn at beginning of selectNextCardIndex. 
+            // But we haven't decreased now. We'll set current card dueIn to interval. Then next select will decrease all.
+            cardDeck[currentIndex].dueIn = interval;
+
+            // pick new index and update currentIndex, then render
+            const newIdx = selectNextCardIndex(); // this also reduces dueIn for others
+            currentIndex = newIdx;
+            renderCard();
+        }
+
+        // toggle direction and re-render current card
+        function setDirection(toJp) {
+            jpToEn = toJp;
+            if (jpToEn) {
+                jpToEnBtn.classList.add('active');
+                enToJpBtn.classList.remove('active');
+                directionHint.textContent = '日本語→英語';
+            } else {
+                enToJpBtn.classList.add('active');
+                jpToEnBtn.classList.remove('active');
+                directionHint.textContent = '英語→日本語';
+            }
+            renderCard(); // refresh with new direction
+        }
+
+        // update remaining counter (cards with dueIn <=0)
+        function updateRemaining() {
+            const dueNow = cardDeck.filter(c => c.dueIn <= 0).length;
+            remainingSpan.textContent = `単語残り: ${dueNow}`;
+        }
+
+        // reset all (just for consistency, but we keep deck)
+        // Not needed but we can reset by initDeck and re-pick
+        function resetToInitial() {
+            initDeck();
+            // after init, all dueIn = 1? Wait we set dueIn:1 as initial, but we want them available. Set dueIn=0 initially.
+            // modify initDeck: set dueIn=0 for all to start immediately.
+            cardDeck.forEach(c => { c.dueIn = 0; });
+            // pick random index
+            currentIndex = Math.floor(Math.random() * cardDeck.length);
+            setDirection(true);  // default jp→en active
+            renderCard();
+        }
+
+        // Event listeners
+        viewAnswerBtn.addEventListener('click', () => {
+            showAnswer();
+        });
+
+        ratingPanel.addEventListener('click', (e) => {
+            const btn = e.target.closest('.rating-btn');
+            if (!btn) return;
+            const rating = btn.dataset.rating; // 'hard', 'unsure', 'easy'
+            rateCard(rating);
+        });
+
+        jpToEnBtn.addEventListener('click', () => {
+            setDirection(true);
+        });
+
+        enToJpBtn.addEventListener('click', () => {
+            setDirection(false);
+        });
+
+        // initial start: fix dueIn to 0 for all and pick random
+        (function initialize() {
+            cardDeck.forEach(c => { c.dueIn = 0; });
+            currentIndex = Math.floor(Math.random() * cardDeck.length);
+            setDirection(true);
+        })();
+
+        // Add small reset hook (optional double-click on title resets) – for convenience
+        const title = document.querySelector('h1');
+        title.addEventListener('dblclick', () => {
+            resetToInitial();
+        });
+    })();
+</script>
+</body>
+</html>
